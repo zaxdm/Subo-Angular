@@ -1,7 +1,7 @@
 {
-  "versionCode": 17,
-  "versionName": "2.6",
+  "versionCode": 18,
+  "versionName": "2.7",
   "url": "subo.apk",
-  "notes": "• Las rutas se abren desde donde estás: si falta tu ubicación, te la pedimos.\n• Paraderos con nombres más claros en tus viajes.\n• Aviso cuando una calle no tiene fotos, en vez de la pantalla negra.",
-  "notes_en": "• Routes open from where you are: if your location is missing, we ask for it.\n• Clearer stop names in your trips.\n• A notice when a street has no photos, instead of a black screen."
+  "notes": "• Al hablar con Subo aparece una isla pequeña arriba, en vez del panel grande.\n• El micrófono espera hasta 8 segundos a que empieces a hablar.\n• Las rutas en el mapa marcan solo el inicio y el final.",
+  "notes_en": "• Talking to Subo shows a small island at the top instead of the big panel.\n• The microphone waits up to 8 seconds for you to start speaking.\n• Routes on the map mark only the start and the end."
 }
