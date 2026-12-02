@@ -1,7 +1,7 @@
 {
-  "versionCode": 18,
-  "versionName": "2.7",
+  "versionCode": 19,
+  "versionName": "2.8",
   "url": "subo.apk",
-  "notes": "• Al hablar con Subo aparece una isla pequeña arriba, en vez del panel grande.\n• El micrófono espera hasta 8 segundos a que empieces a hablar.\n• Las rutas en el mapa marcan solo el inicio y el final.",
-  "notes_en": "• Talking to Subo shows a small island at the top instead of the big panel.\n• The microphone waits up to 8 seconds for you to start speaking.\n• Routes on the map mark only the start and the end."
+  "notes": "• Widgets nuevos y translúcidos: «Cerca de ti», «Avisos cerca de ti» y «Habla».\n• «Tu próximo viaje» ahora va sobre un mapa claro de tu zona.\n• Nuevo widget «Mapa de tus micros»: los recorridos de los micros que pasan cerca, cada uno en su color.",
+  "notes_en": "• New translucent widgets: «Near you», «Alerts near you» and «Talk».\n• «Your next trip» now sits on a light map of your area.\n• New «Your buses on the map» widget: the routes of the buses that pass near you, each in its color."
 }
