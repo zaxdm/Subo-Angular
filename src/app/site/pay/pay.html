@@ -6,7 +6,7 @@
   @if (!inApp) {
     <h1>Pagar Subo Premium</h1>
   }
-  <p class="muted">Pagas aquí mismo. Los datos de tu tarjeta los recibe Mercado Pago; Subo no los ve.</p>
+  <p class="muted">Pagas con Mercado Pago. Tus datos los recibe Mercado Pago; Subo no los ve.</p>
 
   @if (error(); as message) {
     <div class="card notice">
@@ -33,15 +33,96 @@
       </div>
     }
 
+    <div class="methods" role="radiogroup" aria-label="Cómo pagar">
+      <button
+        type="button"
+        role="radio"
+        class="method"
+        [class.on]="method() === 'tarjeta'"
+        [attr.aria-checked]="method() === 'tarjeta'"
+        [disabled]="paying()"
+        (click)="chooseMethod('tarjeta')"
+      >
+        <span class="mi">credit_card</span> Tarjeta
+      </button>
+      <button
+        type="button"
+        role="radio"
+        class="method"
+        [class.on]="method() === 'yape'"
+        [attr.aria-checked]="method() === 'yape'"
+        [disabled]="paying()"
+        (click)="chooseMethod('yape')"
+      >
+        <span class="mi">smartphone</span> Yape
+      </button>
+      <button
+        type="button"
+        role="radio"
+        class="method"
+        [class.on]="method() === 'qr'"
+        [attr.aria-checked]="method() === 'qr'"
+        [disabled]="paying()"
+        (click)="chooseMethod('qr')"
+      >
+        <span class="mi">qr_code_2</span> QR / Mercado Pago
+      </button>
+    </div>
+
     @if (rejected(); as message) {
       <p class="problem"><span class="mi">error</span> {{ message }}</p>
     }
 
-    @if (loading()) {
+    @if (loading() && method() === 'tarjeta') {
       <div class="loading"><span class="spinner"></span></div>
     }
-    <!-- Aquí pinta Mercado Pago su formulario. -->
-    <div id="mp-payment" [class.hidden]="paying()"></div>
+    <!-- Aquí pinta Mercado Pago su formulario de tarjeta. -->
+    <div id="mp-payment" [class.hidden]="paying() || method() !== 'tarjeta'"></div>
+
+    @if (method() === 'yape' && !paying()) {
+      <form class="card yape" (submit)="$event.preventDefault(); payWithYape()">
+        <p>
+          Abre tu app de Yape, toca <strong>«Código de aprobación»</strong> en el menú y escribe aquí el código de 6
+          cifras junto con tu celular.
+        </p>
+        <label>
+          <span>Celular de tu Yape</span>
+          <input
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            placeholder="9XXXXXXXX"
+            maxlength="9"
+            [value]="yapePhone()"
+            (input)="setPhone($any($event.target).value)"
+          />
+        </label>
+        <label>
+          <span>Código de aprobación</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            placeholder="123456"
+            maxlength="6"
+            [value]="yapeCode()"
+            (input)="setCode($any($event.target).value)"
+          />
+        </label>
+        <button type="submit" class="btn" [disabled]="!yapeReady()">Pagar S/ {{ price().toFixed(2) }} con Yape</button>
+      </form>
+    }
+
+    @if (method() === 'qr' && !paying()) {
+      <div class="card yape">
+        <p>
+          Se abre la página de Mercado Pago: en la computadora te muestra un <strong>QR</strong> para escanear con tu
+          app de Mercado Pago, y en el celular puedes pagar con tu cuenta, saldo, Yape o tarjeta. Al terminar vuelves
+          aquí.
+        </p>
+        <button type="button" class="btn" (click)="payWithQr()">Ir a Mercado Pago · S/ {{ price().toFixed(2) }}</button>
+      </div>
+    }
     @if (paying()) {
       <div class="loading"><span class="spinner"></span><span>Procesando el pago…</span></div>
     }

@@ -12,6 +12,12 @@ const MP_SDK = 'https://sdk.mercadopago.com/js/v2';
 
 type Result = 'aprobado' | 'pendiente' | 'rechazado' | 'cancelado';
 
+/** Cómo se paga: tarjeta (formulario integrado), Yape con su código o la página de Mercado Pago (QR). */
+export type Method = 'tarjeta' | 'yape' | 'qr';
+
+/** La sesión que llegó de la app, guardada solo en esta pestaña para volver de Mercado Pago. */
+const APP_TOKEN_KEY = 'subo-pagar-token';
+
 /** Lo que dice Mercado Pago de un pago rechazado, en palabras de la gente. */
 const REJECTIONS: Record<string, string> = {
   cc_rejected_insufficient_amount: 'La tarjeta no tiene saldo suficiente.',
@@ -23,6 +29,9 @@ const REJECTIONS: Record<string, string> = {
   cc_rejected_duplicated_payment: 'Ya hiciste un pago igual hace un momento.',
   cc_rejected_high_risk: 'Mercado Pago no aceptó el pago. Prueba con otra tarjeta o paga con Yape.',
   cc_rejected_max_attempts: 'Llegaste al límite de intentos. Prueba con otra tarjeta.',
+  cc_rejected_insufficient_data: 'Revisa tu número de celular y el código de aprobación de Yape.',
+  cc_rejected_other_reason: 'Yape no aprobó el pago. Pide un código nuevo e inténtalo otra vez.',
+  cc_amount_rate_limit_exceeded: 'Pasaste el límite diario de tu Yape. Prueba con tarjeta.',
 };
 
 // deno-lint-ignore no-explicit-any
@@ -81,16 +90,30 @@ export class Pay implements OnInit, OnDestroy {
 
   protected readonly price = computed(() => this.plan()?.price ?? 0);
 
+  protected readonly method = signal<Method>('tarjeta');
+  /** Yape: el celular y el código de aprobación de 6 cifras que da la app de Yape. */
+  protected readonly yapePhone = signal('');
+  protected readonly yapeCode = signal('');
+  protected readonly yapeReady = computed(() => /^9\d{8}$/.test(this.yapePhone()) && /^\d{6}$/.test(this.yapeCode()));
+
   private brick: { unmount(): void } | null = null;
   private email = '';
 
   async ngOnInit(): Promise<void> {
     try {
       // La app manda su sesión en el fragmento; la web usa la que ya tiene.
-      const token = new URLSearchParams(location.hash.slice(1)).get('t');
+      // Se guarda solo en esta pestaña: al volver de la página de Mercado Pago (QR) hace falta otra vez.
+      const token = new URLSearchParams(location.hash.slice(1)).get('t') ?? sessionStorage.getItem(APP_TOKEN_KEY);
       if (token) {
         this.api.useTemporaryToken(token);
+        if (this.inApp) sessionStorage.setItem(APP_TOKEN_KEY, token);
         history.replaceState(null, '', location.pathname + location.search);
+      }
+      // De vuelta de la página de Mercado Pago (QR o cuenta): ?pago=ok|pendiente|fallo&payment_id=…
+      const back = this.route.snapshot.queryParamMap.get('pago');
+      if (back !== null) {
+        await this.returnFromMercadoPago(back);
+        return;
       }
       if (!this.api.isSignedIn) {
         this.error.set('Entra a tu cuenta para pagar Subo Premium.');
@@ -122,11 +145,86 @@ export class Pay implements OnInit, OnDestroy {
     this.brick?.unmount();
   }
 
+  private async returnFromMercadoPago(back: string): Promise<void> {
+    if (back === 'fallo') return this.finish('rechazado');
+    const params = this.route.snapshot.queryParamMap;
+    const paymentId = params.get('payment_id') ?? params.get('collection_id');
+    let status = 'unknown';
+    if (paymentId && this.api.isSignedIn) {
+      status = await this.api.confirmCheckout(paymentId).catch(() => 'unknown');
+    }
+    return this.finish(status === 'approved' ? 'aprobado' : 'pendiente');
+  }
+
+  protected async chooseMethod(method: Method): Promise<void> {
+    if (this.paying() || method === this.method()) return;
+    this.method.set(method);
+    this.rejected.set(null);
+    if (method === 'tarjeta') await this.mountBrick();
+  }
+
+  protected setPhone(value: string): void {
+    this.yapePhone.set(value.replace(/\D/g, '').slice(0, 9));
+  }
+
+  protected setCode(value: string): void {
+    this.yapeCode.set(value.replace(/\D/g, '').slice(0, 6));
+  }
+
+  /** Yape: Mercado Pago cambia el celular y el código por un token; el servidor cobra con él. */
+  protected async payWithYape(): Promise<void> {
+    const plan = this.plan();
+    const key = this.offer()?.mpPublicKey;
+    if (!plan || !key || !this.yapeReady() || this.paying()) return;
+    this.paying.set(true);
+    this.rejected.set(null);
+    try {
+      await loadSdk();
+      const MercadoPago = window.MercadoPago;
+      if (!MercadoPago) throw new Error('sdk');
+      const mp = new MercadoPago(key, { locale: 'es-PE' });
+      const token = await mp.yape({ otp: this.yapeCode(), phoneNumber: this.yapePhone() }).create();
+      const result = await this.api.payDirect(plan.days, {
+        token: token.id,
+        payment_method_id: 'yape',
+        installments: 1,
+        payer: { email: this.email },
+      });
+      if (result.status === 'approved') return this.finish('aprobado');
+      if (result.status === 'in_process' || result.status === 'pending') return this.finish('pendiente');
+      this.yapeCode.set('');
+      this.rejected.set(
+        REJECTIONS[result.statusDetail] ?? 'Yape no aprobó el pago. Pide un código nuevo e inténtalo otra vez.',
+      );
+    } catch (error) {
+      this.yapeCode.set('');
+      this.rejected.set(
+        messageOf(error, 'No se pudo pagar con Yape. Revisa el celular, pide un código nuevo e inténtalo otra vez.'),
+      );
+    } finally {
+      this.paying.set(false);
+    }
+  }
+
+  /** QR o cuenta de Mercado Pago: se paga en su página y al terminar se vuelve aquí. */
+  protected async payWithQr(): Promise<void> {
+    const plan = this.plan();
+    if (!plan || this.paying()) return;
+    this.paying.set(true);
+    this.rejected.set(null);
+    try {
+      location.href = await this.api.checkout(plan.days, { volver: 'pagar', app: this.inApp });
+    } catch (error) {
+      this.rejected.set(messageOf(error, 'No se pudo abrir Mercado Pago. Inténtalo de nuevo.'));
+      this.paying.set(false);
+    }
+  }
+
   protected async choose(plan: PaymentPlan): Promise<void> {
     if (this.paying() || plan.days === this.plan()?.days) return;
     this.plan.set(plan);
     this.rejected.set(null);
-    await this.mountBrick();
+    if (this.method() === 'tarjeta') await this.mountBrick();
   }
 
   /** Pone (o vuelve a poner) el formulario de Mercado Pago con el monto del plan elegido. */
@@ -187,6 +285,7 @@ export class Pay implements OnInit, OnDestroy {
 
   private async finish(result: Result): Promise<void> {
     this.done.set(result);
+    sessionStorage.removeItem(APP_TOKEN_KEY);
     if (this.inApp) {
       // La app cierra esta pantalla al ver esta dirección y pone su Premium al día.
       location.href = `subo-app://pago?estado=${result}`;

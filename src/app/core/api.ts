@@ -372,8 +372,8 @@ export class Api {
   }
 
   /** Abre el cobro en Mercado Pago y devuelve su página de pago. */
-  async checkout(days: number): Promise<string> {
-    const url = (await this.send('POST', '/api/premium/checkout', { body: { days } }))['url'];
+  async checkout(days: number, from?: { volver: 'pagar'; app: boolean }): Promise<string> {
+    const url = (await this.send('POST', '/api/premium/checkout', { body: { days, ...from } }))['url'];
     if (typeof url !== 'string') throw new ApiError('Mercado Pago no respondió. Inténtalo en un momento.');
     return url;
   }
