@@ -150,6 +150,12 @@ export class PremiumPanel implements OnInit {
   }
 
   protected openYape(): void {
+    // Con el formulario integrado, Yape se paga con su código de aprobación, sin captura.
+    const plan = this.plan();
+    if (this.offer()?.mpPublicKey && plan !== null) {
+      void this.router.navigate(['/pagar'], { queryParams: { dias: plan.days, metodo: 'yape' } });
+      return;
+    }
     this.setProof(null);
     this.yapeOpen.set(true);
   }

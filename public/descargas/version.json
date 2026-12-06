@@ -1,7 +1,7 @@
 {
-  "versionCode": 19,
-  "versionName": "2.8",
+  "versionCode": 20,
+  "versionName": "2.9",
   "url": "subo.apk",
-  "notes": "• Widgets nuevos y translúcidos: «Cerca de ti», «Avisos cerca de ti» y «Habla».\n• «Tu próximo viaje» ahora va sobre un mapa claro de tu zona.\n• Nuevo widget «Mapa de tus micros»: los recorridos de los micros que pasan cerca, cada uno en su color.",
-  "notes_en": "• New translucent widgets: «Near you», «Alerts near you» and «Talk».\n• «Your next trip» now sits on a light map of your area.\n• New «Your buses on the map» widget: the routes of the buses that pass near you, each in its color."
+  "notes": "• Paga Subo Premium con Yape al toque: pones tu celular y el código de aprobación de tu app de Yape, sin capturas.\n• Pago con tarjeta y con QR de Mercado Pago sin salir de Subo.",
+  "notes_en": "• Pay for Subo Premium with Yape instantly: enter your phone number and the approval code from your Yape app, no screenshots.\n• Pay by card or with a Mercado Pago QR without leaving Subo."
 }

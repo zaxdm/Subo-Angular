@@ -33,41 +33,43 @@
       </div>
     }
 
-    <div class="methods" role="radiogroup" aria-label="Cómo pagar">
-      <button
-        type="button"
-        role="radio"
-        class="method"
-        [class.on]="method() === 'tarjeta'"
-        [attr.aria-checked]="method() === 'tarjeta'"
-        [disabled]="paying()"
-        (click)="chooseMethod('tarjeta')"
-      >
-        <span class="mi">credit_card</span> Tarjeta
-      </button>
-      <button
-        type="button"
-        role="radio"
-        class="method"
-        [class.on]="method() === 'yape'"
-        [attr.aria-checked]="method() === 'yape'"
-        [disabled]="paying()"
-        (click)="chooseMethod('yape')"
-      >
-        <span class="mi">smartphone</span> Yape
-      </button>
-      <button
-        type="button"
-        role="radio"
-        class="method"
-        [class.on]="method() === 'qr'"
-        [attr.aria-checked]="method() === 'qr'"
-        [disabled]="paying()"
-        (click)="chooseMethod('qr')"
-      >
-        <span class="mi">qr_code_2</span> QR / Mercado Pago
-      </button>
-    </div>
+    @if (!onlyYape) {
+      <div class="methods" role="radiogroup" aria-label="Cómo pagar">
+        <button
+          type="button"
+          role="radio"
+          class="method"
+          [class.on]="method() === 'tarjeta'"
+          [attr.aria-checked]="method() === 'tarjeta'"
+          [disabled]="paying()"
+          (click)="chooseMethod('tarjeta')"
+        >
+          <span class="mi">credit_card</span> Tarjeta
+        </button>
+        <button
+          type="button"
+          role="radio"
+          class="method"
+          [class.on]="method() === 'yape'"
+          [attr.aria-checked]="method() === 'yape'"
+          [disabled]="paying()"
+          (click)="chooseMethod('yape')"
+        >
+          <span class="mi">smartphone</span> Yape
+        </button>
+        <button
+          type="button"
+          role="radio"
+          class="method"
+          [class.on]="method() === 'qr'"
+          [attr.aria-checked]="method() === 'qr'"
+          [disabled]="paying()"
+          (click)="chooseMethod('qr')"
+        >
+          <span class="mi">qr_code_2</span> QR / Mercado Pago
+        </button>
+      </div>
+    }
 
     @if (rejected(); as message) {
       <p class="problem"><span class="mi">error</span> {{ message }}</p>

@@ -90,7 +90,9 @@ export class Pay implements OnInit, OnDestroy {
 
   protected readonly price = computed(() => this.plan()?.price ?? 0);
 
-  protected readonly method = signal<Method>('tarjeta');
+  /** Llegó para pagar con Yape (`?metodo=yape`): solo se muestra ese formulario, sin elegir. */
+  protected readonly onlyYape = this.route.snapshot.queryParamMap.get('metodo') === 'yape';
+  protected readonly method = signal<Method>(this.onlyYape ? 'yape' : 'tarjeta');
   /** Yape: el celular y el código de aprobación de 6 cifras que da la app de Yape. */
   protected readonly yapePhone = signal('');
   protected readonly yapeCode = signal('');
@@ -133,7 +135,7 @@ export class Pay implements OnInit, OnDestroy {
         return;
       }
       this.loading.set(false);
-      await this.mountBrick();
+      if (this.method() === 'tarjeta') await this.mountBrick();
     } catch (error) {
       this.error.set(messageOf(error, 'No se pudo abrir el pago. Revisa tu conexión e inténtalo de nuevo.'));
     } finally {
