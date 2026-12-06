@@ -8,8 +8,11 @@ export interface DaySeries {
   color: string;
 }
 
-/** Un día con sus valores: `day` es "2026-10-19" y el resto, números por serie. */
-export type DayPoint = { day: string } & Record<string, number | string>;
+/**
+ * Un día con sus valores: `day` es "2026-10-19" y el resto, números por serie.
+ * Si trae `hour`, el tramo es esa hora del día y no el día entero.
+ */
+export type DayPoint = { day: string; hour?: number } & Record<string, number | string>;
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -28,6 +31,14 @@ function niceMax(value: number): number {
   }
   return 10 * step;
 }
+
+/** "14:00", o "19 oct" si el tramo es un día entero. */
+const tickLabel = (point: DayPoint): string =>
+  typeof point.hour === 'number' ? `${point.hour}:00` : shortDay(point.day);
+
+/** "14:00 – 15:00", o "19 oct". */
+const tipLabel = (point: DayPoint): string =>
+  typeof point.hour === 'number' ? `${point.hour}:00 – ${point.hour + 1}:00` : shortDay(point.day);
 
 const HEIGHT = 160;
 const SLOT = 12;
@@ -83,14 +94,14 @@ export class DayChart {
     });
   });
 
-  /** Las fechas bajo el eje: la primera, la del medio y la última. */
+  /** Las fechas (u horas) bajo el eje: la primera, la del medio y la última. */
   protected readonly ticks = computed(() => {
     const data = this.data();
     if (data.length === 0) return [];
     const picks = [...new Set([0, Math.floor((data.length - 1) / 2), data.length - 1])];
     return picks.map((index) => ({
       left: ((index + 0.5) * SLOT * 100) / this.width(),
-      label: shortDay(data[index].day),
+      label: tickLabel(data[index]),
     }));
   });
 
@@ -101,7 +112,7 @@ export class DayChart {
     if (!point) return null;
     return {
       left: Math.min(88, Math.max(12, ((index + 0.5) * SLOT * 100) / this.width())),
-      day: shortDay(point.day),
+      day: tipLabel(point),
       total: this.totals()[index],
       rows: this.series().map((item) => ({ ...item, value: Number(point[item.key] ?? 0) })),
     };

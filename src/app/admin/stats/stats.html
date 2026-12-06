@@ -11,7 +11,7 @@
   <div actions class="segmented" role="group" aria-label="Periodo">
     @for (period of periods; track period) {
       <button type="button" [class.on]="days() === period" [disabled]="loading()" (click)="choose(period)">
-        {{ period }} días
+        {{ periodLabel(period) }}
       </button>
     }
   </div>
@@ -29,7 +29,7 @@
           >
           <span
             class="change"
-            title="Frente al periodo anterior"
+            [title]="versus()"
             [class.up]="metric.change.up === true"
             [class.down]="metric.change.up === false"
           >
@@ -90,7 +90,7 @@
             >
             <span
               class="change"
-              title="Frente al periodo anterior"
+              [title]="versus()"
               [class.up]="metric.change.up === true"
               [class.down]="metric.change.up === false"
             >
@@ -110,8 +110,11 @@
     <section class="card block solo">
       <div class="head">
         <div>
-          <h2>Ingresos por día</h2>
-          <p>Soles de Premium confirmados cada día, de cuentas nuevas y de renovaciones.</p>
+          <h2>Ingresos por {{ hourly() ? 'hora' : 'día' }}</h2>
+          <p>
+            Soles de Premium confirmados cada {{ hourly() ? 'hora de hoy' : 'día' }}, de cuentas nuevas y de
+            renovaciones.
+          </p>
         </div>
         <a class="btn text more" routerLink="/panel/finanzas">Finanzas<span class="mi">arrow_forward</span></a>
       </div>
@@ -123,8 +126,12 @@
     <section class="card block">
       <div class="head">
         <div>
-          <h2>Visitantes por día</h2>
-          <p>Personas distintas que abrieron la app o la web cada día.</p>
+          <h2>Visitantes por {{ hourly() ? 'hora' : 'día' }}</h2>
+          @if (hourly()) {
+            <p>Personas que entraron por primera vez hoy en cada hora, en la app o la web.</p>
+          } @else {
+            <p>Personas distintas que abrieron la app o la web cada día.</p>
+          }
         </div>
       </div>
       <app-day-chart [series]="visitorSeries" [data]="points()" unit="personas" />
@@ -157,7 +164,6 @@
       } @else {
         <p class="muted none">Aún no hay visitas en este periodo.</p>
       }
-
     </section>
   </div>
 

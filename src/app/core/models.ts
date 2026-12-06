@@ -423,9 +423,11 @@ export interface Compared {
   previous: number;
 }
 
-/** Un día del tablero, en hora de Perú. */
+/** Un día del tablero, en hora de Perú, o una hora de hoy en el periodo «Hoy». */
 export interface DayStats {
   day: string;
+  /** Solo en «Hoy»: la hora (0–23) que abre el tramo. */
+  hour?: number;
   android: number;
   web: number;
   signedIn: number;
@@ -561,6 +563,7 @@ export function dashboardFromJson(json: Json): Dashboard {
     },
     series: list(json['series']).map((day) => ({
       day: text(day['day']),
+      ...(day['hour'] === undefined ? {} : { hour: number(day['hour']) }),
       android: number(day['android']),
       web: number(day['web']),
       signedIn: number(day['signedIn']),

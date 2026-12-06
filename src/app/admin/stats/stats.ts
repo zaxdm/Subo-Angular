@@ -30,7 +30,8 @@ function change(compared: Compared): { text: string; up: boolean | null } {
   return { text: `${percent > 0 ? '+' : ''}${percent} %`, up: percent > 0 };
 }
 
-export const PERIODS = [7, 30, 90] as const;
+/** 1 es «Hoy»: desde la medianoche, por horas y frente a ayer a la misma hora. */
+export const PERIODS = [1, 7, 30, 90] as const;
 
 /** El día de un momento en hora de Perú, como "2026-10-19", igual que los días del tablero. */
 const limaDay = new Intl.DateTimeFormat('en-CA', {
@@ -38,6 +39,15 @@ const limaDay = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
+});
+
+/** La hora de un momento en Perú, como "14:05:09", para comparar con ayer a la misma hora. */
+const limaClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'America/Lima',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
 });
 
 /** "2026-10-19" movido tantos días como se diga, hacia atrás si es negativo. */
@@ -90,6 +100,16 @@ export class Stats {
     { key: 'renewals', label: 'Renovaciones', color: 'var(--chart-2)' },
   ];
 
+  /** «Hoy»: el gráfico va por horas y se compara con ayer a esta hora. */
+  protected readonly hourly = computed(() => this.days() === 1);
+  protected readonly versus = computed(() =>
+    this.hourly() ? 'Frente a ayer a esta hora' : 'Frente al periodo anterior',
+  );
+
+  protected periodLabel(days: number): string {
+    return days === 1 ? 'Hoy' : `${days} días`;
+  }
+
   protected readonly points = computed<DayPoint[]>(() => (this.data()?.series ?? []) as unknown as DayPoint[]);
 
   protected readonly metrics = computed(() => {
@@ -100,12 +120,13 @@ export class Stats {
     // anterior no tiene registro, compararlo engañaría.
     const fresh = data.trackingSince === null || data.trackingSince > (data.series[0]?.day ?? '');
     const tracked = (compared: Compared) => (fresh ? { text: 'sin comparar', up: null } : change(compared));
+    const today = data.days === 1;
     return [
       {
-        label: 'Visitantes al día',
+        label: today ? 'Visitantes hoy' : 'Visitantes al día',
         icon: 'visibility',
         tone: 'blue',
-        hint: 'Personas distintas por día, de media',
+        hint: today ? 'Personas distintas desde la medianoche' : 'Personas distintas por día, de media',
         value: totals.dailyVisitors.value,
         change: tracked(totals.dailyVisitors),
       },
@@ -113,7 +134,7 @@ export class Stats {
         label: 'Cuentas nuevas',
         icon: 'person_add',
         tone: 'yellow',
-        hint: 'Registros en el periodo',
+        hint: today ? 'Registros de hoy' : 'Registros en el periodo',
         value: totals.newUsers.value,
         change: change(totals.newUsers),
       },
@@ -175,7 +196,11 @@ export class Stats {
 
     const first = series[0].day;
     const last = series[series.length - 1].day;
-    const previousFirst = shiftDay(first, -series.length);
+    const hourly = series[0].hour !== undefined;
+    // En «Hoy», el día anterior es ayer, y de ayer solo cuenta hasta la misma hora.
+    const previousFirst = shiftDay(first, hourly ? -1 : -series.length);
+    const clock = (at: Date) => limaClock.format(at);
+    const cutoff = clock(new Date());
 
     const approved = payments
       .filter((payment) => payment.status === 'APPROVED')
@@ -185,10 +210,13 @@ export class Stats {
       const who = payment.userEmail || payment.id;
       const newcomer = !seen.has(who);
       seen.add(who);
-      return { ...payment, day: limaDay.format(payment.createdAt), newcomer };
+      const time = clock(payment.createdAt);
+      return { ...payment, day: limaDay.format(payment.createdAt), time, hour: Number(time.slice(0, 2)), newcomer };
     });
     const current = marked.filter((payment) => payment.day >= first && payment.day <= last);
-    const previous = marked.filter((payment) => payment.day >= previousFirst && payment.day < first);
+    const previous = marked.filter(
+      (payment) => payment.day >= previousFirst && payment.day < first && (!hourly || payment.time <= cutoff),
+    );
 
     const income = { value: total(current), previous: total(previous) };
     const newcomers = {
@@ -215,18 +243,22 @@ export class Stats {
       },
     ];
 
+    // Por día, o por hora en «Hoy».
+    const keyOf = (item: { day: string; hour?: number }) => (hourly ? String(item.hour) : item.day);
     const byDay = new Map<string, { newcomers: number; renewals: number }>();
     for (const payment of current) {
-      const entry = byDay.get(payment.day) ?? { newcomers: 0, renewals: 0 };
+      const key = keyOf(payment);
+      const entry = byDay.get(key) ?? { newcomers: 0, renewals: 0 };
       if (payment.newcomer) entry.newcomers += payment.amount;
       else entry.renewals += payment.amount;
-      byDay.set(payment.day, entry);
+      byDay.set(key, entry);
     }
     const round = (value: number) => Math.round(value * 100) / 100;
     const points: DayPoint[] = series.map((point) => ({
       day: point.day,
-      newcomers: round(byDay.get(point.day)?.newcomers ?? 0),
-      renewals: round(byDay.get(point.day)?.renewals ?? 0),
+      ...(hourly ? { hour: point.hour } : {}),
+      newcomers: round(byDay.get(keyOf(point))?.newcomers ?? 0),
+      renewals: round(byDay.get(keyOf(point))?.renewals ?? 0),
     }));
 
     const pending = payments.filter((payment) => payment.status === 'PENDING');
