@@ -57,17 +57,6 @@
         >
           <span class="mi">smartphone</span> Yape
         </button>
-        <button
-          type="button"
-          role="radio"
-          class="method"
-          [class.on]="method() === 'qr'"
-          [attr.aria-checked]="method() === 'qr'"
-          [disabled]="paying()"
-          (click)="chooseMethod('qr')"
-        >
-          <span class="mi">qr_code_2</span> QR / Mercado Pago
-        </button>
       </div>
     }
 
@@ -115,16 +104,6 @@
       </form>
     }
 
-    @if (method() === 'qr' && !paying()) {
-      <div class="card yape">
-        <p>
-          Se abre la página de Mercado Pago: en la computadora te muestra un <strong>QR</strong> para escanear con tu
-          app de Mercado Pago, y en el celular puedes pagar con tu cuenta, saldo, Yape o tarjeta. Al terminar vuelves
-          aquí.
-        </p>
-        <button type="button" class="btn" (click)="payWithQr()">Ir a Mercado Pago · S/ {{ price().toFixed(2) }}</button>
-      </div>
-    }
     @if (paying()) {
       <div class="loading"><span class="spinner"></span><span>Procesando el pago…</span></div>
     }

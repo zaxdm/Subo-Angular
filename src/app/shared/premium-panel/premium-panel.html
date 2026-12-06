@@ -60,7 +60,7 @@
             Pagar con Mercado Pago
           </button>
         }
-        @if ((offer.qrUrl || offer.mpPublicKey) && !waiting()) {
+        @if (offer.qrUrl && !offer.mercadoPago && !waiting()) {
           <button type="button" class="btn outline" [disabled]="busy()" (click)="openYape()">
             <span class="mi">qr_code_2</span>
             Pagar con Yape

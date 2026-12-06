@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "2.9",
+  "versionCode": 21,
+  "versionName": "2.10",
   "url": "subo.apk",
-  "notes": "• Paga Subo Premium con Yape al toque: pones tu celular y el código de aprobación de tu app de Yape, sin capturas.\n• Pago con tarjeta y con QR de Mercado Pago sin salir de Subo.",
-  "notes_en": "• Pay for Subo Premium with Yape instantly: enter your phone number and the approval code from your Yape app, no screenshots.\n• Pay by card or with a Mercado Pago QR without leaving Subo."
+  "notes": "• Subo Premium se paga con un solo botón: dentro eliges tarjeta o Yape con tu código de aprobación, sin salir de Subo.",
+  "notes_en": "• Subo Premium now has a single pay button: inside you choose card or Yape with your approval code, without leaving Subo."
 }
