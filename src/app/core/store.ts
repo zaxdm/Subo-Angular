@@ -12,12 +12,16 @@ import { Ui } from './ui';
  */
 const LINES_KEY = 'lines_cache';
 
-/** El código de quien invitó a este navegador (enlace `?invita=…`), hasta que se entre con una cuenta. */
+/** El código de quien invitó a este navegador (enlace `/invita/…`), hasta que se entre con una cuenta. */
 const INVITE_KEY = 'invite_code';
 
-/** Guarda el código de un enlace de invitación, si la dirección trae uno. */
+/**
+ * Guarda el código de un enlace de invitación, si la dirección trae uno: `/invita/<código>`
+ * (el que se comparte; con la app instalada lo abre la app) o `/?invita=<código>`.
+ */
 function keepInviteCode(): void {
-  const code = new URLSearchParams(location.search).get('invita');
+  const code =
+    /^\/invita\/([^/?#]+)/.exec(location.pathname)?.[1] ?? new URLSearchParams(location.search).get('invita');
   if (code !== null && /^[A-Za-z0-9-]{4,16}$/.test(code.trim())) save(INVITE_KEY, code.trim().toUpperCase());
 }
 

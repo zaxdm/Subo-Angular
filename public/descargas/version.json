@@ -1,7 +1,7 @@
 {
-  "versionCode": 22,
-  "versionName": "2.11",
+  "versionCode": 23,
+  "versionName": "2.12",
   "url": "subo.apk",
-  "notes": "• Prueba Subo Premium 7 días gratis, sin tarjeta.\n• Invita a tus amigos con tu código: cada uno que entra les da una semana de Premium a los dos.",
-  "notes_en": "• Try Subo Premium free for 7 days, no card needed.\n• Invite friends with your code: each one who joins gives you both a week of Premium."
+  "notes": "• El enlace para invitar a un amigo ahora abre la app directamente: entra con tu cuenta y los dos ganan una semana de Premium.",
+  "notes_en": "• Invite links now open the app directly: sign in and you both get a week of Premium."
 }

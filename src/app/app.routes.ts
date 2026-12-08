@@ -50,6 +50,17 @@ const lineNeedsSession: CanActivateFn = (route) => {
   return inject(Router).createUrlTree(['/mapa']);
 };
 
+/**
+ * El enlace para invitar a un amigo (`/invita/<código>`). El código ya lo guardó la
+ * tienda al arrancar; aquí se lleva a la portada y, sin sesión, se abre la ventana
+ * para entrar o crear la cuenta (al hacerlo, los dos ganan la semana de Premium).
+ */
+const invite: CanActivateFn = () => {
+  const store = inject(Store);
+  if (store.session() === null) store.openLogin();
+  return inject(Router).createUrlTree(['/']);
+};
+
 export const routes: Routes = [
   // Pagar Premium dentro de Subo. Sin el marco de la web: la app la abre dentro de sí.
   { path: 'pagar', loadComponent: () => import('./site/pay/pay').then((m) => m.Pay) },
@@ -95,6 +106,7 @@ export const routes: Routes = [
         canActivate: [lineNeedsSession],
         loadComponent: () => import('./site/home/home').then((m) => m.Home),
       },
+      { path: 'invita/:code', canActivate: [invite], children: [] },
       // El enlace que manda la app al compartir un viaje en vivo. No pide sesión.
       { path: 'viaje/:id', loadComponent: () => import('./site/trip/trip').then((m) => m.Trip) },
       { path: 'descargar', loadComponent: () => import('./site/download/download').then((m) => m.Download) },

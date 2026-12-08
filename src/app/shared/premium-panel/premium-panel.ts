@@ -141,7 +141,7 @@ export class PremiumPanel implements OnInit {
 
   /** El enlace para invitar: quien entra por él y se registra gana una semana, y quien invita también. */
   protected inviteLink(perks: PremiumPerks): string {
-    return `${location.origin}/?invita=${encodeURIComponent(perks.referralCode)}`;
+    return `${location.origin}/invita/${encodeURIComponent(perks.referralCode)}`;
   }
 
   protected async startTrial(): Promise<void> {
