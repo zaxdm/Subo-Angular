@@ -31,6 +31,34 @@
     </figure>
   </section>
 
+  <!-- Sin la APK: la web se instala como app en cualquier celular, también en iPhone. -->
+  @if (!installed) {
+    <section class="pwa card">
+      <span class="mi">install_mobile</span>
+      <div>
+        <h2>¿Tienes iPhone o no quieres bajar nada?</h2>
+        @if (ios) {
+          <p>
+            Instala esta web como app: en Safari toca <strong>Compartir</strong>
+            <span class="mi inline">ios_share</span> y luego <strong>«Agregar a inicio»</strong>. Queda con su icono y
+            abre el mapa aunque no tengas internet.
+          </p>
+        } @else {
+          <p>
+            Instala esta web como app: queda con su icono en tu pantalla de inicio, no ocupa casi espacio y abre el mapa
+            aunque no tengas internet.
+          </p>
+        }
+      </div>
+      @if (canInstall()) {
+        <button type="button" class="btn" (click)="installWeb()">
+          <span class="mi">add_to_home_screen</span>
+          Instalar Subo
+        </button>
+      }
+    </section>
+  }
+
   <!-- Lo que solo tiene la app, en una franja blanca. -->
   <section class="gains card">
     <h2 class="h-medium">Lo que ganas al instalarla</h2>

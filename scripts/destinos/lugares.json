@@ -1,0 +1,22 @@
+{
+  "origenes": ["plaza-de-armas", "real-plaza", "mall-plaza"],
+  "lugares": [
+    { "slug": "plaza-de-armas", "nombre": "la Plaza de Armas", "corto": "Plaza de Armas", "lat": -8.1117966, "lng": -79.0286657, "que": "el centro histórico de Trujillo" },
+    { "slug": "mall-plaza", "nombre": "Mall Plaza", "corto": "Mall Plaza", "lat": -8.103687, "lng": -79.0478657, "que": "el centro comercial de la avenida América Oeste" },
+    { "slug": "real-plaza", "nombre": "Real Plaza", "corto": "Real Plaza", "lat": -8.1320262, "lng": -79.0305342, "que": "el centro comercial de la avenida César Vallejo" },
+    { "slug": "open-plaza", "nombre": "Open Plaza", "corto": "Open Plaza", "lat": -8.0949943, "lng": -79.023316, "que": "el centro comercial de la avenida América Norte" },
+    { "slug": "unt", "nombre": "la UNT (Universidad Nacional de Trujillo)", "corto": "UNT", "lat": -8.1146349, "lng": -79.0385842, "que": "la ciudad universitaria de la Universidad Nacional de Trujillo" },
+    { "slug": "upao", "nombre": "la UPAO", "corto": "UPAO", "lat": -8.1279781, "lng": -79.0323441, "que": "la Universidad Privada Antenor Orrego" },
+    { "slug": "ucv", "nombre": "la UCV (Universidad César Vallejo)", "corto": "UCV", "lat": -8.1293533, "lng": -79.0436547, "que": "la Universidad César Vallejo, en Víctor Larco" },
+    { "slug": "upn-san-isidro", "nombre": "la UPN San Isidro", "corto": "UPN San Isidro", "lat": -8.0957519, "lng": -79.049721, "que": "la sede San Isidro de la Universidad Privada del Norte" },
+    { "slug": "hospital-regional", "nombre": "el Hospital Regional", "corto": "Hospital Regional", "lat": -8.1056303, "lng": -79.0367893, "que": "el Hospital Regional Docente de Trujillo" },
+    { "slug": "hospital-belen", "nombre": "el Hospital Belén", "corto": "Hospital Belén", "lat": -8.1143962, "lng": -79.0279132, "que": "el Hospital Belén, en el centro de Trujillo" },
+    { "slug": "hospital-lazarte", "nombre": "el Hospital Víctor Lazarte", "corto": "Hospital Lazarte", "lat": -8.0999745, "lng": -79.0121641, "que": "el Hospital Víctor Lazarte Echegaray de EsSalud" },
+    { "slug": "hospital-alta-complejidad", "nombre": "el Hospital de Alta Complejidad", "corto": "Alta Complejidad", "lat": -8.0546454, "lng": -79.0576108, "que": "el Hospital de Alta Complejidad Virgen de la Puerta, en La Esperanza" },
+    { "slug": "estadio-mansiche", "nombre": "el Estadio Mansiche", "corto": "Estadio Mansiche", "lat": -8.106167, "lng": -79.0307329, "que": "el estadio de la avenida Mansiche" },
+    { "slug": "mercado-mayorista", "nombre": "el Mercado Mayorista", "corto": "Mayorista", "lat": -8.1116957, "lng": -79.0198977, "que": "el Mercado Mayorista de Trujillo" },
+    { "slug": "huanchaco", "nombre": "Huanchaco", "corto": "Huanchaco", "lat": -8.0785604, "lng": -79.1213839, "que": "el muelle y la playa de Huanchaco" },
+    { "slug": "chan-chan", "nombre": "Chan Chan", "corto": "Chan Chan", "lat": -8.1059601, "lng": -79.0737533, "que": "la ciudadela de barro más grande de América" },
+    { "slug": "huaca-de-la-luna", "nombre": "la Huaca de la Luna", "corto": "Huaca de la Luna", "lat": -8.1335829, "lng": -78.9908529, "que": "las Huacas del Sol y de la Luna, en Moche" }
+  ]
+}

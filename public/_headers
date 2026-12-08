@@ -14,3 +14,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(self), geolocation=(self), payment=()
   Strict-Transport-Security: max-age=31536000
+
+# El trabajador de la web se revisa en cada visita: así una versión nueva llega enseguida.
+/sw.js
+  Cache-Control: no-cache

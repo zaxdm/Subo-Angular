@@ -4,7 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build": "ng build && node scripts/destinos/generar.mjs",
+    "destinos": "node scripts/destinos/generar.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

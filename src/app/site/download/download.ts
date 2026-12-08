@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 
+import { canInstall, install, isIos, runningInstalled } from '../../core/install';
 import { SiteInfo } from '../../core/site-info';
 
 /** De dónde se baja la app de Android y cómo se instala. */
@@ -9,6 +10,15 @@ import { SiteInfo } from '../../core/site-info';
   templateUrl: './download.html',
 })
 export class Download {
+  /** Instalar la web como app (sin APK): con botón donde el navegador lo deja; en iPhone, con instrucciones. */
+  protected readonly canInstall = canInstall;
+  protected readonly ios = isIos();
+  protected installed = runningInstalled();
+
+  protected async installWeb(): Promise<void> {
+    if (await install()) this.installed = true;
+  }
+
   /**
    * El botón pasa por el servidor, que apunta la descarga para el panel y
    * lleva al archivo. Vacío si la descarga todavía no está lista.

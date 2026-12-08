@@ -51,6 +51,49 @@
   font-size: 14px;
 }
 
+.pwa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 22px;
+  margin: -32px 0 48px;
+  padding: 24px 28px;
+  border-radius: 20px;
+}
+
+.pwa > .mi {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 24px;
+}
+
+.pwa > div {
+  flex: 1;
+  min-width: 240px;
+}
+
+.pwa h2 {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.pwa p {
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.pwa .inline {
+  font-size: 17px;
+  vertical-align: -3px;
+}
+
 .gains {
   margin-bottom: 80px;
   padding: 40px;

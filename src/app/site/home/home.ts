@@ -838,6 +838,7 @@ export class Home implements OnDestroy {
       this.resize = new ResizeObserver(() => map.invalidateSize());
       this.resize.observe(this.mapElement().nativeElement);
       this.ready.set(true);
+      this.openLinkedPlace();
     });
 
     effect(() => {
@@ -1109,7 +1110,11 @@ export class Home implements OnDestroy {
       // Dónde se sube a cada micro, con su letra, y dónde se baja.
       for (const ride of journey.rides) {
         const color = this.colorOf(ride.route);
-        add(ride.from, badge('mk-letter', ride.route.letter || '·', 30, color), `Sube aquí: ${this.stopLabel(ride.from.name)}`);
+        add(
+          ride.from,
+          badge('mk-letter', ride.route.letter || '·', 30, color),
+          `Sube aquí: ${this.stopLabel(ride.from.name)}`,
+        );
         add(ride.to, badge('mk-stop', '', 16, color), `Baja aquí: ${this.stopLabel(ride.to.name)}`);
       }
     }
@@ -1223,6 +1228,20 @@ export class Home implements OnDestroy {
   }
 
   // --- El buscador del mapa ---
+
+  /**
+   * Un enlace `/mapa?ir=Mall Plaza&lat=…&lng=…` (el de las páginas «¿Qué micro me
+   * lleva a…?») abre el mapa con ese lugar ya buscado.
+   */
+  private openLinkedPlace(): void {
+    const query = new URLSearchParams(location.search);
+    const name = (query.get('ir') ?? '').trim().slice(0, 80);
+    const latitude = Number(query.get('lat'));
+    const longitude = Number(query.get('lng'));
+    const inTrujillo = latitude > -8.35 && latitude < -7.9 && longitude > -79.25 && longitude < -78.8;
+    if (name === '' || !inTrujillo) return;
+    void this.choosePlace({ name, detail: '', latitude, longitude });
+  }
 
   /** Elige un lugar de las sugerencias: lo marca y busca las rutas que llevan hasta él. */
   protected async choosePlace(place: PlaceSuggestion): Promise<void> {
