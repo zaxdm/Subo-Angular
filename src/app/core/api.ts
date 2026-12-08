@@ -29,6 +29,8 @@ import {
   myPaymentFromJson,
   PremiumOffer,
   premiumOfferFromJson,
+  PremiumPerks,
+  premiumPerksFromJson,
   alertFromJson,
   moderationAlertFromJson,
   routeFromJson,
@@ -367,6 +369,21 @@ export class Api {
   }
 
   /** Las compras de Premium de la cuenta, la más reciente primero. */
+  /** La semana de prueba, el código para invitar amigos y cuántos entraron con él. */
+  async premiumPerks(): Promise<PremiumPerks> {
+    return premiumPerksFromJson(await this.send('GET', '/api/premium/perks'));
+  }
+
+  /** Empieza la semana de prueba de Premium (una vez por cuenta). */
+  async startTrial(): Promise<void> {
+    await this.send('POST', '/api/premium/trial');
+  }
+
+  /** Apunta el código del amigo que invitó a esta cuenta: los dos ganan una semana. */
+  async claimReferral(code: string): Promise<void> {
+    await this.send('POST', '/api/premium/referral', { body: { code: code.trim() } });
+  }
+
   async myPayments(): Promise<MyPayment[]> {
     return items((await this.send('GET', '/api/premium/payments/mine'))['payments']).map(myPaymentFromJson);
   }

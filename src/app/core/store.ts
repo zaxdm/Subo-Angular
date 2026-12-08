@@ -12,6 +12,15 @@ import { Ui } from './ui';
  */
 const LINES_KEY = 'lines_cache';
 
+/** El código de quien invitó a este navegador (enlace `?invita=…`), hasta que se entre con una cuenta. */
+const INVITE_KEY = 'invite_code';
+
+/** Guarda el código de un enlace de invitación, si la dirección trae uno. */
+function keepInviteCode(): void {
+  const code = new URLSearchParams(location.search).get('invita');
+  if (code !== null && /^[A-Za-z0-9-]{4,16}$/.test(code.trim())) save(INVITE_KEY, code.trim().toUpperCase());
+}
+
 function cachedLines(): BusRoute[] {
   try {
     const lines: unknown = JSON.parse(load(LINES_KEY) ?? '[]');
@@ -68,8 +77,10 @@ export class Store {
    * quien recarga la página sigue donde estaba.
    */
   async start(): Promise<void> {
+    keepInviteCode();
     const session = await this.api.restore();
     if (this.api.isSignedIn) this.session.set(session);
+    if (session !== null && this.api.isSignedIn) void this.claimInvite(session);
     // El panel se enseña ya y el catálogo, que es lo que más pesa, llega detrás:
     // las demás secciones del panel no lo necesitan.
     if (session?.isAdmin) void this.loadAdminRoutes();
@@ -121,11 +132,30 @@ export class Store {
       void this.loadAdminRoutes();
       return;
     }
+    void this.claimInvite(session);
     this.lines.set(routes);
     this.loadingLines.set(false);
     this.linesError.set(null);
     // Vuelve a donde estaba, con la línea que quería ver ya abierta.
     if (wanted !== null) void this.router.navigate(['/ruta', wanted]);
+  }
+
+  /**
+   * Quien llegó por el enlace de un amigo y entra con su cuenta: se apunta el código
+   * y los dos ganan una semana de Premium. Si no vale (cuenta vieja, código propio…),
+   * se olvida sin molestar.
+   */
+  private async claimInvite(session: Session): Promise<void> {
+    const code = load(INVITE_KEY);
+    if (code === null || session.isAdmin) return;
+    save(INVITE_KEY, null);
+    try {
+      await this.api.claimReferral(code);
+      this.session.set(await this.api.me(session));
+      this.ui.notify('¡Tú y tu amigo ganaron una semana de Subo Premium!');
+    } catch {
+      // Nada que decir: el código sigue sirviendo escrito a mano en Mi perfil.
+    }
   }
 
   signOut(): void {

@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Api } from '../../core/api';
@@ -10,6 +11,7 @@ import {
   PAYMENT_STATUS_LABELS,
   PaymentPlan,
   PremiumOffer,
+  PremiumPerks,
   formatDate,
   formatDateTime,
   imageTypeOf,
@@ -29,6 +31,7 @@ const DAY_MS = 86_400_000;
  */
 @Component({
   selector: 'app-premium-panel',
+  imports: [FormsModule],
   styleUrl: './premium-panel.css',
   templateUrl: './premium-panel.html',
 })
@@ -40,6 +43,9 @@ export class PremiumPanel implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly offer = signal<PremiumOffer | null>(null);
+  /** La semana de prueba y las invitaciones; `null` si el servidor aún no las tiene. */
+  protected readonly perks = signal<PremiumPerks | null>(null);
+  protected readonly friendCode = signal('');
   protected readonly history = signal<MyPayment[]>([]);
   protected readonly loading = signal(true);
   protected readonly busy = signal(false);
@@ -82,6 +88,7 @@ export class PremiumPanel implements OnInit {
   }
 
   private async load(): Promise<void> {
+    void this.loadPerks();
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -125,6 +132,72 @@ export class PremiumPanel implements OnInit {
   private async refreshSession(): Promise<void> {
     const session = this.store.session();
     if (session !== null) this.store.session.set(await this.api.me(session));
+  }
+
+  private async loadPerks(): Promise<void> {
+    // Es un extra: si falla, el resto de Premium se enseña igual.
+    this.perks.set(await this.api.premiumPerks().catch(() => null));
+  }
+
+  /** El enlace para invitar: quien entra por él y se registra gana una semana, y quien invita también. */
+  protected inviteLink(perks: PremiumPerks): string {
+    return `${location.origin}/?invita=${encodeURIComponent(perks.referralCode)}`;
+  }
+
+  protected async startTrial(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    try {
+      await this.api.startTrial();
+      await this.refreshSession();
+      this.ui.notify('¡Listo! Tienes una semana de Subo Premium gratis.');
+      await this.loadPerks();
+    } catch (error) {
+      this.store.onError(error);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** Comparte el enlace (en el celular abre WhatsApp y las demás apps) o, si no se puede, lo copia. */
+  protected async shareInvite(perks: PremiumPerks): Promise<void> {
+    const url = this.inviteLink(perks);
+    const text = `Te invito a Subo, la app de los micros de Trujillo. Entra con mi enlace y ganamos una semana de Premium los dos (código ${perks.referralCode}):`;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'Subo', text, url });
+        return;
+      } catch (error) {
+        if ((error as Error).name === 'AbortError') return;
+      }
+    }
+    await this.copyInvite(perks);
+  }
+
+  protected async copyInvite(perks: PremiumPerks): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.inviteLink(perks));
+      this.ui.notify('Enlace copiado. Pégalo en WhatsApp o donde quieras.');
+    } catch {
+      this.ui.notify(`Tu código es ${perks.referralCode}`, 'plain');
+    }
+  }
+
+  protected async enterFriendCode(): Promise<void> {
+    const code = this.friendCode().trim();
+    if (code.length < 4 || this.busy()) return;
+    this.busy.set(true);
+    try {
+      await this.api.claimReferral(code);
+      await this.refreshSession();
+      this.friendCode.set('');
+      this.ui.notify('¡Tú y tu amigo ganaron una semana de Subo Premium!');
+      await this.loadPerks();
+    } catch (error) {
+      this.store.onError(error);
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected choose(plan: PaymentPlan): void {

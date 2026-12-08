@@ -259,3 +259,70 @@
   background: color-mix(in srgb, var(--danger) 15%, transparent);
   color: var(--danger);
 }
+
+/* Premium sin pagar: la prueba y las invitaciones. */
+.perk {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 18px 20px;
+}
+
+.perk .grow {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 220px;
+}
+
+.perk .grow > span {
+  color: var(--body);
+  font-size: 14px;
+}
+
+.perk-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.trial {
+  align-items: center;
+}
+
+.code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 2px;
+}
+
+.code {
+  padding: 8px 14px;
+  border: 2px dashed var(--accent);
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  user-select: all;
+}
+
+.friend {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--body);
+}
+
+.friend input {
+  width: 150px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}

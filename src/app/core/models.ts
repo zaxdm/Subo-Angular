@@ -863,3 +863,30 @@ export function formatSoles(amount: number): string {
   const sign = amount < 0 ? '−' : '';
   return `${sign}S/ ${Math.abs(amount).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
+
+/** Premium sin pagar: la semana de prueba y el código para invitar amigos. */
+export interface PremiumPerks {
+  trialAvailable: boolean;
+  trialDays: number;
+  referralCode: string;
+  referralDays: number;
+  referralMax: number;
+  /** Amigos que entraron con su código, y por cuántos ganó días. */
+  invited: number;
+  rewarded: number;
+  /** Aún puede escribir el código del amigo que la invitó. */
+  canEnterCode: boolean;
+}
+
+export function premiumPerksFromJson(json: Json): PremiumPerks {
+  return {
+    trialAvailable: json['trialAvailable'] === true,
+    trialDays: number(json['trialDays'], 7),
+    referralCode: text(json['referralCode']),
+    referralDays: number(json['referralDays'], 7),
+    referralMax: number(json['referralMax'], 10),
+    invited: number(json['invited']),
+    rewarded: number(json['rewarded']),
+    canEnterCode: json['canEnterCode'] === true,
+  };
+}

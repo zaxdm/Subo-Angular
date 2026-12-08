@@ -134,6 +134,70 @@
     </div>
   }
 
+  <!-- Premium sin pagar: la semana de prueba y una semana por cada amigo invitado. -->
+  @if (perks(); as perks) {
+    @if (perks.trialAvailable) {
+      <div class="card perk trial">
+        <span class="perk-icon"><span class="mi">redeem</span></span>
+        <div class="grow">
+          <strong>Prueba Premium {{ perks.trialDays }} días gratis</strong>
+          <span>Sin tarjeta y sin pagar nada. Al terminar, tu cuenta vuelve a ser gratuita sola.</span>
+        </div>
+        <button type="button" class="btn accent" [disabled]="busy()" (click)="startTrial()">Probar gratis</button>
+      </div>
+    }
+
+    @if (perks.referralCode) {
+      <div class="card perk invite">
+        <span class="perk-icon"><span class="mi">group_add</span></span>
+        <div class="grow">
+          <strong>Invita amigos y gana {{ perks.referralDays }} días por cada uno</strong>
+          <span
+            >Tu amigo también gana {{ perks.referralDays }} días al crear su cuenta con tu enlace. Hasta
+            {{ perks.referralMax }} amigos.</span
+          >
+          <div class="code-row">
+            <span class="code" title="Tu código">{{ perks.referralCode }}</span>
+            <button type="button" class="btn" (click)="shareInvite(perks)">
+              <span class="mi">share</span>
+              Compartir
+            </button>
+            <button type="button" class="btn outline" (click)="copyInvite(perks)">
+              <span class="mi">content_copy</span>
+              Copiar enlace
+            </button>
+          </div>
+          @if (perks.invited > 0) {
+            <span class="muted"
+              >{{ perks.invited }} {{ perks.invited === 1 ? 'amigo entró' : 'amigos entraron' }} con tu código · ganaste
+              {{ perks.rewarded * perks.referralDays }} días</span
+            >
+          }
+        </div>
+      </div>
+    }
+
+    @if (perks.canEnterCode) {
+      <form class="friend" (ngSubmit)="enterFriendCode()">
+        <label for="friend-code">¿Te invitó un amigo? Escribe su código y ganan una semana los dos.</label>
+        <div class="code-row">
+          <input
+            id="friend-code"
+            name="friendCode"
+            autocomplete="off"
+            maxlength="16"
+            placeholder="Ej. 7KQ2MX"
+            [ngModel]="friendCode()"
+            (ngModelChange)="friendCode.set($event)"
+          />
+          <button type="submit" class="btn outline" [disabled]="busy() || friendCode().trim().length < 4">
+            Usar código
+          </button>
+        </div>
+      </form>
+    }
+  }
+
   <h2 class="section">Historial de compras</h2>
   @if (history().length === 0) {
     <p class="muted empty">Aún no has comprado Premium.</p>
